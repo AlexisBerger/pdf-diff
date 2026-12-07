@@ -1,0 +1,215 @@
+{
+  "name": "pdf-git-diff",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "local",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AlexisBerger/pdf-diff.git"
+  },
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pdf",
+    "diff",
+    "compare",
+    "git",
+    "comparer"
+  ],
+  "main": "./src/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "onFileSystem:pdf-diff"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%untrusted%"
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "%virtual%"
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "pdfDiff.compareFiles",
+        "title": "%cmd.compareFiles%",
+        "category": "PDF Diff",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "pdfDiff.selectForCompare",
+        "title": "%cmd.selectForCompare%",
+        "category": "PDF Diff"
+      },
+      {
+        "command": "pdfDiff.compareWithSelected",
+        "title": "%cmd.compareWithSelected%",
+        "category": "PDF Diff"
+      },
+      {
+        "command": "pdfDiff.compareWithHead",
+        "title": "%cmd.compareWithHead%",
+        "category": "PDF Diff",
+        "icon": "$(git-compare)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "pdfDiff.compareWithRevision",
+        "title": "%cmd.compareWithRevision%",
+        "category": "PDF Diff",
+        "icon": "$(history)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "pdfDiff.compareRevisions",
+        "title": "%cmd.compareRevisions%",
+        "category": "PDF Diff",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "pdfDiff.showUnifiedPatch",
+        "title": "%cmd.showUnifiedPatch%",
+        "category": "PDF Diff",
+        "icon": "$(diff-single)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "pdfDiff.compareFiles",
+          "when": "resourceExtname =~ /^\\.pdf$/i",
+          "group": "3_compare@10"
+        },
+        {
+          "command": "pdfDiff.selectForCompare",
+          "when": "resourceExtname =~ /^\\.pdf$/i && !listMultiSelection",
+          "group": "3_compare@20"
+        },
+        {
+          "command": "pdfDiff.compareWithSelected",
+          "when": "resourceExtname =~ /^\\.pdf$/i && pdfDiff.hasSelection && !listMultiSelection",
+          "group": "3_compare@30"
+        },
+        {
+          "command": "pdfDiff.compareWithHead",
+          "when": "resourceExtname =~ /^\\.pdf$/i && resourceScheme == file && isWorkspaceTrusted && !listMultiSelection",
+          "group": "3_compare@40"
+        },
+        {
+          "command": "pdfDiff.compareWithRevision",
+          "when": "resourceExtname =~ /^\\.pdf$/i && resourceScheme == file && isWorkspaceTrusted && !listMultiSelection",
+          "group": "3_compare@50"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "pdfDiff.compareWithHead",
+          "when": "resourceExtname =~ /^\\.pdf$/i && resourceScheme == file && isWorkspaceTrusted",
+          "group": "navigation@90"
+        },
+        {
+          "command": "pdfDiff.showUnifiedPatch",
+          "when": "resourceScheme == pdf-diff && isInDiffEditor",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "pdfDiff.compareWithHead",
+          "when": "resourceExtname =~ /^\\.pdf$/i && resourceScheme == file && isWorkspaceTrusted",
+          "group": "3_compare@40"
+        },
+        {
+          "command": "pdfDiff.compareWithRevision",
+          "when": "resourceExtname =~ /^\\.pdf$/i && resourceScheme == file && isWorkspaceTrusted",
+          "group": "3_compare@50"
+        },
+        {
+          "command": "pdfDiff.selectForCompare",
+          "when": "resourceExtname =~ /^\\.pdf$/i",
+          "group": "3_compare@20"
+        },
+        {
+          "command": "pdfDiff.compareWithSelected",
+          "when": "resourceExtname =~ /^\\.pdf$/i && pdfDiff.hasSelection",
+          "group": "3_compare@30"
+        }
+      ],
+      "scm/resourceState/context": [
+        {
+          "command": "pdfDiff.compareWithHead",
+          "when": "scmProvider == git && resourceExtname =~ /^\\.pdf$/i",
+          "group": "inline@0"
+        },
+        {
+          "command": "pdfDiff.compareWithHead",
+          "when": "scmProvider == git && resourceExtname =~ /^\\.pdf$/i",
+          "group": "navigation@0"
+        },
+        {
+          "command": "pdfDiff.compareWithRevision",
+          "when": "scmProvider == git && resourceExtname =~ /^\\.pdf$/i",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pdfDiff.showUnifiedPatch",
+          "when": "resourceScheme == pdf-diff"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PDF Diff",
+      "properties": {
+        "pdfDiff.view": {
+          "type": "string",
+          "enum": [
+            "diffEditor",
+            "unifiedPatch"
+          ],
+          "enumDescriptions": [
+            "%config.view.diffEditor%",
+            "%config.view.unifiedPatch%"
+          ],
+          "default": "diffEditor",
+          "description": "%config.view%"
+        },
+        "pdfDiff.pageMarkers": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.pageMarkers%"
+        },
+        "pdfDiff.collapseWhitespace": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.collapseWhitespace%"
+        },
+        "pdfDiff.removeBlankLines": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.removeBlankLines%"
+        },
+        "pdfDiff.patchContextLines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50,
+          "default": 3,
+          "description": "%config.patchContextLines%"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.2.108"
+  }
+}

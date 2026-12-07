@@ -1,0 +1,20 @@
+{
+  "displayName": "PDF Git Diff",
+  "description": "Compare PDF files line by line, git diff style: two PDFs, or a PDF against any Git revision.",
+  "untrusted": "Git comparisons are disabled in untrusted workspaces. Comparing two PDF files still works.",
+  "virtual": "Git comparisons need local files. Comparing two PDF files still works.",
+  "cmd.compareFiles": "Compare PDFs…",
+  "cmd.selectForCompare": "Select PDF for Compare",
+  "cmd.compareWithSelected": "Compare PDF with Selected",
+  "cmd.compareWithHead": "Compare PDF with HEAD",
+  "cmd.compareWithRevision": "Compare PDF with Revision…",
+  "cmd.compareRevisions": "Compare Two Revisions of PDF…",
+  "cmd.showUnifiedPatch": "Show as Unified Patch (git diff)",
+  "config.view": "How PDF comparisons are displayed.",
+  "config.view.diffEditor": "VS Code diff editor (side by side or inline, word-level highlights).",
+  "config.view.unifiedPatch": "Unified patch with +/- lines, like `git diff` in a terminal.",
+  "config.pageMarkers": "Insert a \"Page N / M\" separator line between pages.",
+  "config.collapseWhitespace": "Collapse runs of spaces and trim lines, to ignore layout-only spacing changes.",
+  "config.removeBlankLines": "Remove blank lines from the extracted text.",
+  "config.patchContextLines": "Number of context lines around each change in the unified patch."
+}
