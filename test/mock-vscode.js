@@ -36,6 +36,7 @@ class TabInputTextDiff { constructor(original, modified) { this.original = origi
 const log = [];
 const commands = new Map();
 const settings = {};
+const configListeners = [];
 const answers = { openDialog: [], quickPick: [], inputBox: [] };
 let activeTab;
 let lang = 'en';
@@ -46,6 +47,7 @@ const format = (msg, args) => msg.replace(/\{(\d+)\}/g, (_, i) => String(args[i]
 const vscode = {
   Uri, EventEmitter, TabInputTextDiff,
   ProgressLocation: { Notification: 15 },
+  ConfigurationTarget: { Global: 1, Workspace: 2 },
   env: { get language() { return lang; } },
   l10n: { t: (msg, ...args) => format(bundle[msg] || msg, args) },
   commands: {
@@ -59,7 +61,11 @@ const vscode = {
     isTrusted: true,
     textDocuments: [],
     providers: {},
-    getConfiguration: () => ({ get: (k, d) => (k in settings ? settings[k] : d) }),
+    getConfiguration: () => ({
+      get: (k, d) => (k in settings ? settings[k] : d),
+      inspect: () => ({}),
+      async update(k, v) { settings[k] = v; for (const l of configListeners) l({ affectsConfiguration: (s) => s === 'pdfDiff' }); },
+    }),
     fs: {
       async readFile(uri) {
         try { return new Uint8Array(fs.readFileSync(uri.fsPath)); } catch (e) { const err = new Error('nf'); err.code = 'FileNotFound'; throw err; }
@@ -67,7 +73,7 @@ const vscode = {
     },
     registerTextDocumentContentProvider(scheme, p) { this.providers[scheme] = p; return { dispose() {} }; },
     createFileSystemWatcher() { const w = { onDidChange() {}, onDidCreate() {}, onDidDelete() {}, dispose() {} }; return w; },
-    onDidChangeConfiguration() { return { dispose() {} }; },
+    onDidChangeConfiguration(l) { configListeners.push(l); return { dispose() {} }; },
     asRelativePath(uri) { return pathMod.basename(uri.fsPath); },
     async openTextDocument(opts) { log.push({ openDoc: opts }); return opts; },
   },

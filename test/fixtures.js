@@ -10,7 +10,7 @@ const { execFileSync } = require('child_process');
 function prepareFixtures() {
   const src = path.join(__dirname, 'fixtures');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pdf-diff-test-'));
-  for (const f of ['v1.pdf', 'v2.pdf', 'v3.pdf', 'secret.pdf']) {
+  for (const f of ['v1.pdf', 'v2.pdf', 'v3.pdf', 'secret.pdf', 'hf1.pdf', 'hf2.pdf']) {
     fs.copyFileSync(path.join(src, f), path.join(dir, f));
   }
 

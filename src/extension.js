@@ -41,6 +41,8 @@ function config() {
     pageMarkers: c.get('pageMarkers', true),
     collapseWhitespace: c.get('collapseWhitespace', true),
     removeBlankLines: c.get('removeBlankLines', false),
+    hideHeadersFooters: c.get('hideHeadersFooters', false),
+    headerFooterMargin: c.get('headerFooterMargin', 10),
     view: c.get('view', 'diffEditor'),
     patchContextLines: c.get('patchContextLines', 3),
   };
@@ -102,7 +104,7 @@ class PdfTextProvider {
 
     const opts = config();
     const sha = crypto.createHash('sha1').update(bytes).digest('hex');
-    const key = `${sha}|${opts.pageMarkers}|${opts.collapseWhitespace}|${opts.removeBlankLines}|${vscode.env.language}`;
+    const key = `${sha}|${opts.pageMarkers}|${opts.collapseWhitespace}|${opts.removeBlankLines}|${opts.hideHeadersFooters}|${opts.headerFooterMargin}|${vscode.env.language}`;
 
     let pending = this._cache.get(key);
     if (!pending) {
@@ -120,6 +122,8 @@ class PdfTextProvider {
       pageMarkers: opts.pageMarkers,
       collapseWhitespace: opts.collapseWhitespace,
       removeBlankLines: opts.removeBlankLines,
+      hideHeadersFooters: opts.hideHeadersFooters,
+      headerFooterMargin: Math.min(Math.max(Number(opts.headerFooterMargin) || 0, 0), 40) / 100,
       emptyPageText: t('[no extractable text on this page]'),
     };
     for (;;) {
@@ -395,6 +399,18 @@ function activate(context) {
       provider.provideTextDocumentContent(input.modified),
     ]);
     await showPatch(a, labelOf(input.original), b, labelOf(input.modified));
+  });
+
+  // Bouton de la barre de titre : masque / réaffiche les en-têtes et pieds de page
+  reg('pdfDiff.toggleHeadersFooters', async () => {
+    const c = vscode.workspace.getConfiguration('pdfDiff');
+    const next = !c.get('hideHeadersFooters', false);
+    // Réglage de l'espace de travail s'il y en a un, sinon réglage utilisateur
+    const target = c.inspect('hideHeadersFooters')?.workspaceValue !== undefined
+      ? vscode.ConfigurationTarget.Workspace
+      : vscode.ConfigurationTarget.Global;
+    await c.update('hideHeadersFooters', next, target);
+    vscode.window.setStatusBarMessage(next ? t('PDF headers and footers hidden') : t('PDF headers and footers shown'), 3000);
   });
 
   // Rafraîchit les diffs ouverts quand un PDF change sur disque…

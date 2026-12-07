@@ -16,5 +16,8 @@
   "config.pageMarkers": "Insert a \"Page N / M\" separator line between pages.",
   "config.collapseWhitespace": "Collapse runs of spaces and trim lines, to ignore layout-only spacing changes.",
   "config.removeBlankLines": "Remove blank lines from the extracted text.",
-  "config.patchContextLines": "Number of context lines around each change in the unified patch."
+  "config.patchContextLines": "Number of context lines around each change in the unified patch.",
+  "config.hideHeadersFooters": "Hide running headers and footers: lines at the top or bottom of the page that repeat on several pages (title, date, page numbers…), and page numbers. A line that appears only once, such as a footnote, is kept.",
+  "config.headerFooterMargin": "Height of the top and bottom zones, as a percentage of the page height, where `#pdfDiff.hideHeadersFooters#` looks for headers and footers.",
+  "cmd.toggleHeadersFooters": "Hide/Show Headers and Footers"
 }

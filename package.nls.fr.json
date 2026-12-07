@@ -16,5 +16,8 @@
   "config.pageMarkers": "Insérer une ligne de séparation « Page N / M » entre les pages.",
   "config.collapseWhitespace": "Réduire les espaces multiples et rogner les lignes, pour ignorer les simples changements d'espacement.",
   "config.removeBlankLines": "Supprimer les lignes vides du texte extrait.",
-  "config.patchContextLines": "Nombre de lignes de contexte autour de chaque modification dans le patch unifié."
+  "config.patchContextLines": "Nombre de lignes de contexte autour de chaque modification dans le patch unifié.",
+  "config.hideHeadersFooters": "Masquer les en-têtes et pieds de page : lignes en haut ou en bas de page répétées sur plusieurs pages (titre, date, numéros…), ainsi que les numéros de page. Une ligne qui n'apparaît qu'une fois, comme une note de bas de page, est conservée.",
+  "config.headerFooterMargin": "Hauteur des zones du haut et du bas, en pourcentage de la hauteur de page, où `#pdfDiff.hideHeadersFooters#` cherche les en-têtes et pieds de page.",
+  "cmd.toggleHeadersFooters": "Masquer/afficher les en-têtes et pieds de page"
 }

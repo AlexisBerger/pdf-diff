@@ -117,7 +117,21 @@ const text = (uri) => provider().provideTextDocumentContent(uri);
   assert.match(await text(d.args[1]), /\[file does not exist\]/);
   console.log('✓ fichier inexistant');
 
-  // 12. Traduction française
+  // 12. Masquer les en-têtes et pieds de page (bouton de la barre de titre)
+  const h1 = vscode.Uri.file(path.join(dir, 'hf1.pdf'));
+  const h2 = vscode.Uri.file(path.join(dir, 'hf2.pdf'));
+  await commands.get('pdfDiff.compareFiles')(h1, [h1, h2]);
+  d = lastDiff();
+  assert.match(await text(d.args[1]), /ACME Corp/);
+  await commands.get('pdfDiff.toggleHeadersFooters')();
+  assert.strictEqual(mock.settings.hideHeadersFooters, true);
+  assert.doesNotMatch(await text(d.args[1]), /ACME Corp/);
+  assert.match(await text(d.args[1]), /Prix : 1 200 EUR HT/);
+  await commands.get('pdfDiff.toggleHeadersFooters')();
+  assert.match(await text(d.args[1]), /ACME Corp/);
+  console.log('✓ masquer / afficher les en-têtes et pieds de page');
+
+  // 13. Traduction française
   mock.setLanguage('fr', require('../l10n/bundle.l10n.fr.json'));
   await commands.get('pdfDiff.compareWithHead')(repoPdf);
   assert.strictEqual(lastDiff().args[2], 'contrat.pdf (HEAD) ↔ contrat.pdf (arborescence de travail)');

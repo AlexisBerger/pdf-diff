@@ -99,26 +99,31 @@ function toFactoryUrl(dir, sep = path.sep) {
  * @property {boolean} [pageMarkers=true]       Insère une ligne « ── Page N / M ── » entre les pages.
  * @property {boolean} [collapseWhitespace=true] Réduit les suites d'espaces à un seul espace.
  * @property {boolean} [removeBlankLines=false]  Supprime les lignes vides.
+ * @property {boolean} [hideHeadersFooters=false] Retire les en-têtes et pieds de page répétés.
+ * @property {number}  [headerFooterMargin=0.1]  Part de la hauteur de page, en haut et en bas, où les chercher.
  * @property {string}  [password]                Mot de passe éventuel du PDF.
  * @property {string}  [emptyPageText]           Texte affiché pour une page sans texte (PDF scanné…).
  */
 
 /**
- * Transforme les éléments de texte d'une page en lignes.
+ * Transforme les éléments de texte d'une page en lignes positionnées.
  * On garde l'ordre du flux de contenu (respecte les colonnes) et on coupe
  * une ligne quand pdf.js signale une fin de ligne ou quand la position
  * verticale change nettement.
+ * @returns {{text: string, x: number, y: number}[]} x, y : position du début de la ligne
  */
-function itemsToLines(items) {
+function itemsToPositionedLines(items) {
   const lines = [];
   let current = '';
+  let start = null;
   let lastY = null;
   let lastEndX = null;
   let lastHeight = 0;
 
   const flush = () => {
-    lines.push(current);
+    lines.push({ text: current, x: start ? start.x : 0, y: start ? start.y : 0 });
     current = '';
+    start = null;
     lastEndX = null;
   };
 
@@ -132,11 +137,14 @@ function itemsToLines(items) {
     }
 
     if (item.str !== '') {
-      // Espace implicite entre deux fragments séparés horizontalement
-      if (current !== '' && lastEndX !== null && x - lastEndX > height * 0.2 &&
+      // Espace implicite entre deux fragments séparés horizontalement, ou quand
+      // le fragment suivant revient nettement vers la gauche (texte placé dans le désordre)
+      const gap = lastEndX === null ? 0 : x - lastEndX;
+      if (current !== '' && lastEndX !== null && (gap > height * 0.2 || gap < -height) &&
           !/\s$/.test(current) && !/^\s/.test(item.str)) {
         current += ' ';
       }
+      if (!start) start = { x, y };
       current += item.str;
       lastEndX = x + (item.width || 0);
       lastY = y;
@@ -147,6 +155,65 @@ function itemsToLines(items) {
   }
   if (current !== '') flush();
   return lines;
+}
+
+/** Version texte seul de itemsToPositionedLines. */
+function itemsToLines(items) {
+  return itemsToPositionedLines(items).map((l) => l.text);
+}
+
+// « 3 », « - 3 - », « Page 3 », « p. 3 », « 3 / 12 », « Page 3 of 12 », « Seite 3 von 12 »…
+const PAGE_NUMBER_RE = /^(?:(?:page|pages|p\.|pg\.?|seite|página|pagina|pagine)\s*)?[-–—(\[]?\s*\d+\s*[-–—)\]]?\s*(?:(?:\/|\||of|sur|de|von|di|é)\s*\d+)?$/i;
+
+/** Clé de comparaison d'une ligne d'en-tête/pied de page : chiffres neutralisés. */
+function headerFooterKey(text) {
+  return text.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/**
+ * Retire les en-têtes et pieds de page.
+ * Une ligne est retirée si elle se trouve dans la marge haute ou basse de sa
+ * page (proportion `margin` de la hauteur) ET si :
+ *  - c'est un simple numéro de page (« 3 », « Page 3 / 12 »…), ou
+ *  - la même ligne (chiffres mis à part) se trouve dans la marge d'au moins
+ *    une autre page — un titre courant, une date, une mention légale…
+ * Une ligne de la marge qui n'apparaît qu'une fois (note de bas de page) est gardée.
+ *
+ * @param {{lines: {text: string, x: number, y: number}[], view: number[], rotate?: number}[]} pages
+ *        view = [x0, y0, x1, y1] de la page (unités PDF)
+ * @param {number} [margin=0.1]
+ * @returns {string[][]} les lignes conservées de chaque page
+ */
+function removeHeadersFooters(pages, margin = 0.1) {
+  const inMargin = pages.map((page) => {
+    const [x0, y0, x1, y1] = page.view;
+    // Page tournée de 90° / 270° : le haut et le bas de l'affichage correspondent à l'axe x.
+    const sideways = Math.abs(page.rotate || 0) % 180 === 90;
+    const lo = sideways ? x0 : y0;
+    const hi = sideways ? x1 : y1;
+    const band = (hi - lo) * margin;
+    return page.lines.map((l) => {
+      if (!l.text.trim()) return false;
+      const v = sideways ? l.x : l.y;
+      return v <= lo + band || v >= hi - band;
+    });
+  });
+
+  // Nombre de pages où chaque ligne de marge apparaît
+  const count = new Map();
+  pages.forEach((page, p) => {
+    const keys = new Set(page.lines.filter((_, i) => inMargin[p][i]).map((l) => headerFooterKey(l.text)));
+    for (const k of keys) count.set(k, (count.get(k) || 0) + 1);
+  });
+
+  return pages.map((page, p) => page.lines
+    .filter((l, i) => {
+      if (!inMargin[p][i]) return true;
+      const text = l.text.trim();
+      if (PAGE_NUMBER_RE.test(text)) return false;
+      return (count.get(headerFooterKey(text)) || 0) < 2;
+    })
+    .map((l) => l.text));
 }
 
 /**
@@ -160,6 +227,8 @@ async function extractText(data, options = {}) {
     pageMarkers = true,
     collapseWhitespace = true,
     removeBlankLines = false,
+    hideHeadersFooters = false,
+    headerFooterMargin = 0.1,
     password,
     emptyPageText = '[no extractable text on this page]',
   } = options;
@@ -183,11 +252,24 @@ async function extractText(data, options = {}) {
 
   const doc = await task.promise;
   try {
-    const out = [];
+    // 1. Lignes positionnées de chaque page
+    const pages = [];
     for (let p = 1; p <= doc.numPages; p++) {
       const page = await doc.getPage(p);
       const content = await page.getTextContent({ includeMarkedContent: false });
-      let lines = itemsToLines(content.items).map((l) => {
+      pages.push({ lines: itemsToPositionedLines(content.items), view: page.view, rotate: page.rotate });
+      page.cleanup();
+    }
+
+    // 2. En-têtes / pieds de page (nécessite de voir toutes les pages)
+    const texts = hideHeadersFooters
+      ? removeHeadersFooters(pages, headerFooterMargin)
+      : pages.map((pg) => pg.lines.map((l) => l.text));
+
+    // 3. Mise en forme
+    const out = [];
+    texts.forEach((raw, i) => {
+      let lines = raw.map((l) => {
         let s = l.replace(/ /g, ' ');
         if (collapseWhitespace) s = s.replace(/[ \t]+/g, ' ').trim();
         else s = s.replace(/\s+$/, '');
@@ -197,12 +279,11 @@ async function extractText(data, options = {}) {
       if (!lines.some((l) => l !== '')) lines = [emptyPageText];
 
       if (pageMarkers) {
-        if (p > 1) out.push('');
-        out.push(`──────── Page ${p} / ${doc.numPages} ────────`);
+        if (i > 0) out.push('');
+        out.push(`──────── Page ${i + 1} / ${doc.numPages} ────────`);
       }
       out.push(...lines);
-      page.cleanup();
-    }
+    });
     return out.join('\n') + '\n';
   } finally {
     await task.destroy();
@@ -214,4 +295,4 @@ function isPasswordError(err) {
   return !!err && err.name === 'PasswordException';
 }
 
-module.exports = { extractText, itemsToLines, isPasswordError, toFactoryUrl };
+module.exports = { extractText, itemsToLines, itemsToPositionedLines, removeHeadersFooters, isPasswordError, toFactoryUrl };

@@ -32,5 +32,7 @@
   "Working Tree": "Arborescence de travail",
   "current file on disk": "fichier actuel sur le disque",
   "{0}: compare {1} with…": "{0} : comparer {1} avec…",
-  "Open a PDF comparison first.": "Ouvrez d'abord une comparaison de PDF."
+  "Open a PDF comparison first.": "Ouvrez d'abord une comparaison de PDF.",
+  "PDF headers and footers hidden": "En-têtes et pieds de page des PDF masqués",
+  "PDF headers and footers shown": "En-têtes et pieds de page des PDF affichés"
 }

@@ -16,6 +16,7 @@ The extension extracts the text of each PDF (using [pdf.js](https://mozilla.gith
 | **Compare PDF with Revision…** | Source Control panel, Explorer, editor tab | Pick a commit from the file's history (renames are followed). |
 | **Compare Two Revisions of PDF…** | Command Palette | Any two commits against each other. |
 | **Show as Unified Patch (git diff)** | Button in the title bar of a PDF comparison | Opens a colored `diff` patch (`@@ … @@ Page N / M` headers, `+` / `-` lines). |
+| **Hide/Show Headers and Footers** | Button in the title bar of a PDF comparison | Toggles `pdfDiff.hideHeadersFooters` and refreshes the open comparisons. |
 
 Also:
 
@@ -66,7 +67,18 @@ git push --follow-tags
 | `pdfDiff.pageMarkers` | `true` | Insert "Page N / M" separator lines. |
 | `pdfDiff.collapseWhitespace` | `true` | Ignore spacing differences caused by layout. |
 | `pdfDiff.removeBlankLines` | `false` | Remove blank lines. |
+| `pdfDiff.hideHeadersFooters` | `false` | Hide running headers and footers (see below). |
+| `pdfDiff.headerFooterMargin` | `10` | Height (% of the page) of the top and bottom zones where headers and footers are looked for. |
 | `pdfDiff.patchContextLines` | `3` | Context lines around each change in the patch. |
+
+### Hiding headers and footers
+
+Running headers and footers (document title, date, "Page 3 of 12"…) are repeated on every page, so a single change to them shows up as noise on every page of the diff. With `pdfDiff.hideHeadersFooters` enabled, a line is removed when it sits in the top or bottom zone of its page (`pdfDiff.headerFooterMargin`, 10% by default) **and**:
+
+- it is a page number (`3`, `- 3 -`, `Page 3`, `3 / 12`, `Page 3 of 12`, `Page 3 sur 12`…), or
+- the same line appears in the top or bottom zone of at least one other page, ignoring digits (so `Draft – 01/12/2026` on one page and `Draft – 07/12/2026` on another count as the same line).
+
+A line that appears only once in those zones, such as a footnote, is kept. Applies to both sides of the comparison.
 
 Tip: to switch between side-by-side and inline, use the diff editor's `…` menu or the `diffEditor.renderSideBySide` setting.
 
