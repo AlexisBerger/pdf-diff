@@ -2,9 +2,10 @@
 
 ## 1.0.0
 
-- Comparaison de deux PDF (explorateur, palette, sélection pour comparer).
-- Comparaison avec HEAD, avec une révision, entre deux révisions (suit les renommages).
-- Bouton dans le panneau Git pour les PDF modifiés.
-- Patch unifié façon `git diff`.
-- PDF protégés par mot de passe, pages sans texte, rafraîchissement automatique.
-- Interface en français et en anglais.
+- Compare two PDFs (Explorer, Command Palette, select-for-compare).
+- Compare with HEAD, with any revision, or between two revisions (follows renames).
+- Button in the Source Control panel for modified PDFs.
+- Unified patch view, `git diff` style.
+- Password-protected PDFs, pages without text, automatic refresh.
+- English and French UI.
+- CI pipeline: tests, `.vsix` build, GitHub Release on tags.

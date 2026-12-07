@@ -2,91 +2,93 @@
 
 [![CI](https://github.com/AlexisBerger/pdf-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexisBerger/pdf-diff/actions/workflows/ci.yml)
 
-Compare des fichiers PDF **ligne à ligne, façon `git diff`**, directement dans VS Code.
+Compare PDF files **line by line, `git diff` style**, right inside VS Code.
 
-L'extension extrait le texte de chaque PDF (avec [pdf.js](https://mozilla.github.io/pdf.js/)) et l'ouvre dans l'éditeur de différences natif de VS Code : côte à côte ou inline, avec surlignage mot à mot, navigation entre les modifications (`F7` / `Maj+F7`), etc. Un clic suffit ensuite pour obtenir un vrai patch unifié `+/-`.
+The extension extracts the text of each PDF (using [pdf.js](https://mozilla.github.io/pdf.js/)) and opens it in VS Code's native diff editor: side by side or inline, with word-level highlights, jumping between changes (`F7` / `Shift+F7`), and so on. One click turns the comparison into a real unified `+/-` patch.
 
-## Fonctionnalités
+## Features
 
-| Commande | Où la trouver | Ce qu'elle fait |
+| Command | Where to find it | What it does |
 |---|---|---|
-| **Comparer des PDF…** | Clic droit sur un ou deux PDF dans l'explorateur, palette de commandes | Compare deux fichiers PDF. Avec deux PDF sélectionnés (Ctrl/Cmd+clic), la comparaison s'ouvre directement. |
-| **Sélectionner le PDF pour comparer** puis **Comparer le PDF avec la sélection** | Clic droit dans l'explorateur ou sur l'onglet | Même principe que la comparaison de fichiers intégrée à VS Code. |
-| **Comparer le PDF avec HEAD** | Panneau Git (bouton sur la ligne du PDF modifié), titre de l'éditeur, explorateur | Dernier commit ↔ fichier actuel. |
-| **Comparer le PDF avec une révision…** | Panneau Git, explorateur, onglet | Choisissez un commit dans l'historique du fichier (les renommages sont suivis). |
-| **Comparer deux révisions du PDF…** | Palette de commandes | Deux commits quelconques entre eux. |
-| **Afficher en patch unifié (git diff)** | Bouton dans la barre de titre d'une comparaison PDF | Ouvre le patch `diff` coloré (`@@ … @@ Page N / M`, lignes `+` / `-`). |
+| **Compare PDFs…** | Right-click one or two PDFs in the Explorer, Command Palette | Compares two PDF files. With two PDFs selected (Ctrl/Cmd+click), the comparison opens right away. |
+| **Select PDF for Compare**, then **Compare PDF with Selected** | Right-click in the Explorer or on an editor tab | Same workflow as VS Code's built-in file comparison. |
+| **Compare PDF with HEAD** | Source Control panel (button on the modified PDF's row), editor title bar, Explorer | Last commit ↔ current file. |
+| **Compare PDF with Revision…** | Source Control panel, Explorer, editor tab | Pick a commit from the file's history (renames are followed). |
+| **Compare Two Revisions of PDF…** | Command Palette | Any two commits against each other. |
+| **Show as Unified Patch (git diff)** | Button in the title bar of a PDF comparison | Opens a colored `diff` patch (`@@ … @@ Page N / M` headers, `+` / `-` lines). |
 
-Autres détails :
+Also:
 
-- Séparateurs `──── Page N / M ────` pour savoir où se trouve chaque modification (et rappelés dans les en-têtes `@@` du patch).
-- Les comparaisons ouvertes se mettent à jour quand le PDF change sur le disque.
-- PDF protégés par mot de passe : il est demandé à l'ouverture.
-- Les pages sans texte (scans) sont signalées par `[aucun texte extractible sur cette page]`.
-- Interface en français et en anglais (suit la langue de VS Code).
+- `──── Page N / M ────` separators show where each change is (and are repeated in the patch's `@@` hunk headers).
+- Open comparisons refresh automatically when the PDF changes on disk.
+- Password-protected PDFs: you are prompted for the password.
+- Pages without text (scans) are flagged as `[no extractable text on this page]`.
+- English and French UI (follows VS Code's display language).
 
 ## Installation
 
-**Depuis le fichier `.vsix`** :
+**From the `.vsix` file:**
 
-- Dans VS Code : vue Extensions → menu `…` → *Installer à partir de VSIX…* → choisir `pdf-git-diff-1.0.0.vsix` ;
-- ou en ligne de commande : `code --install-extension pdf-git-diff-1.0.0.vsix`.
+- In VS Code: Extensions view → `…` menu → *Install from VSIX…* → pick the `.vsix` file;
+- or from the command line: `code --install-extension pdf-git-diff-1.0.0.vsix`.
 
-Nécessite VS Code 1.101 ou plus récent, et Git dans le `PATH` pour les comparaisons de révisions.
+Release builds are attached to each [GitHub Release](https://github.com/AlexisBerger/pdf-diff/releases); every CI run also publishes the `.vsix` as a build artifact.
 
-**Depuis les sources** :
+Requires VS Code 1.101 or later, and Git on your `PATH` for revision comparisons.
+
+**From source:**
 
 ```bash
 npm install
-npx @vscode/vsce package     # produit pdf-git-diff-1.0.0.vsix
+npx @vscode/vsce package     # produces pdf-git-diff-1.0.0.vsix
 ```
 
-Pour déboguer : ouvrez le dossier dans VS Code et lancez `F5` (*Run Extension*). Tests : `npm test`.
+To debug, open the folder in VS Code and press `F5` (*Run Extension*). Run the tests with `npm test`.
 
-## Intégration continue
+## Continuous integration
 
-Le workflow `.github/workflows/ci.yml` :
+The `.github/workflows/ci.yml` workflow:
 
-- à chaque push sur `main` et à chaque pull request : vérification de syntaxe, tests, puis construction du `.vsix` (téléchargeable dans l'onglet *Actions*, section *Artifacts*) ;
-- à chaque tag `vX.Y.Z` : crée en plus une Release GitHub avec le `.vsix` en pièce jointe. Le tag doit correspondre à la version de `package.json`.
+- on every push to `main` and every pull request: syntax check, tests, then builds the `.vsix` (downloadable from the run's *Artifacts* section in the *Actions* tab);
+- on every `vX.Y.Z` tag: also creates a GitHub Release with the `.vsix` attached. The tag must match the version in `package.json`.
 
 ```bash
-# publier une nouvelle version
-npm version patch      # met à jour package.json et crée le tag
+# release a new version
+npm version patch      # bumps package.json and creates the tag
 git push --follow-tags
 ```
 
-## Réglages
+## Settings
 
-| Réglage | Défaut | Rôle |
+| Setting | Default | Description |
 |---|---|---|
-| `pdfDiff.view` | `diffEditor` | `diffEditor` : éditeur de différences de VS Code. `unifiedPatch` : ouvre directement le patch façon `git diff`. |
-| `pdfDiff.pageMarkers` | `true` | Ajoute les lignes « Page N / M ». |
-| `pdfDiff.collapseWhitespace` | `true` | Ignore les écarts d'espacement dus à la mise en page. |
-| `pdfDiff.removeBlankLines` | `false` | Supprime les lignes vides. |
-| `pdfDiff.patchContextLines` | `3` | Lignes de contexte autour des modifications dans le patch. |
+| `pdfDiff.view` | `diffEditor` | `diffEditor`: VS Code's diff editor. `unifiedPatch`: open the `git diff`-style patch directly. |
+| `pdfDiff.pageMarkers` | `true` | Insert "Page N / M" separator lines. |
+| `pdfDiff.collapseWhitespace` | `true` | Ignore spacing differences caused by layout. |
+| `pdfDiff.removeBlankLines` | `false` | Remove blank lines. |
+| `pdfDiff.patchContextLines` | `3` | Context lines around each change in the patch. |
 
-Astuce : pour passer de côte à côte à inline, utilisez le bouton `…` de l'éditeur de différences ou le réglage `diffEditor.renderSideBySide`.
+Tip: to switch between side-by-side and inline, use the diff editor's `…` menu or the `diffEditor.renderSideBySide` setting.
 
-## Limites
+## Limitations
 
-- Seul le **texte** est comparé : un changement de police, de couleur, d'image ou de mise en page sans effet sur le texte n'apparaît pas.
-- Les PDF scannés (images sans couche texte) n'ont rien à comparer ; passez-les d'abord à l'OCR (ex. `ocrmypdf`).
-- L'ordre des lignes suit le flux interne du PDF ; sur certaines mises en page complexes (colonnes, tableaux), il peut différer de l'ordre de lecture.
+- Only **text** is compared: changes to fonts, colors, images or layout that don't affect the text won't show up.
+- Scanned PDFs (images without a text layer) have nothing to compare; run them through OCR first (e.g. `ocrmypdf`).
+- Line order follows the PDF's internal content stream; on some complex layouts (columns, tables) it may differ from reading order.
 
-## Bonus : `git diff` dans le terminal
+## Bonus: `git diff` in the terminal
 
-Pour que `git diff`, `git log -p` ou `git show` affichent aussi le texte des PDF en ligne de commande (sans l'extension), avec `pdftotext` (paquet *poppler-utils*) :
+To make `git diff`, `git log -p` and `git show` display PDF text on the command line too (without the extension), using `pdftotext` (from *poppler-utils*):
 
 ```bash
-# .gitattributes du dépôt
+# repository .gitattributes
 echo '*.pdf diff=pdf' >> .gitattributes
 
-# configuration git (globale ou du dépôt)
+# git config (global or per repository)
 git config --global diff.pdf.textconv "sh -c 'pdftotext -layout \"\$0\" -'"
 git config --global diff.pdf.cachetextconv true
 ```
 
-## Licence
+## License
 
-MIT. Embarque pdf.js (Apache-2.0, © Mozilla Foundation).
+MIT. Bundles pdf.js (Apache-2.0, © Mozilla Foundation).
