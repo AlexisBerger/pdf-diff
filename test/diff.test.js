@@ -53,7 +53,7 @@ for (let t = 0; t < 300; t++) {
   fs.writeFileSync(path.join(tmp, 'b.txt'), B);
   let numstat;
   try {
-    numstat = execFileSync('git', ['diff', '--no-index', '--minimal', '--numstat', 'a.txt', 'b.txt'], { cwd: tmp }).toString();
+    numstat = execFileSync('git', ['-c', 'core.autocrlf=false', 'diff', '--no-index', '--minimal', '--numstat', 'a.txt', 'b.txt'], { cwd: tmp }).toString();
   } catch (e) {
     numstat = e.stdout.toString(); // code 1 = différences trouvées
   }

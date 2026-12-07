@@ -6,9 +6,18 @@ const pathMod = require('path');
 
 class Uri {
   constructor(scheme, p, query = '') { this.scheme = scheme; this.path = p; this.query = query; }
-  get fsPath() { return this.path; }
+  // Comme VS Code : path toujours en « / » (« /c:/Users/... » sous Windows),
+  // fsPath au format du système.
+  get fsPath() {
+    if (process.platform === 'win32' && /^\/[a-zA-Z]:/.test(this.path)) return this.path.slice(1).replace(/\//g, '\\');
+    return this.path;
+  }
   static from({ scheme, path, query = '' }) { return new Uri(scheme, path, query); }
-  static file(p) { return new Uri('file', p); }
+  static file(p) {
+    let q = p.replace(/\\/g, '/');
+    if (/^[a-zA-Z]:/.test(q)) q = '/' + q;
+    return new Uri('file', q);
+  }
   static parse(s) {
     const m = /^([a-z0-9+.-]+):([^?]*)(?:\?(.*))?$/i.exec(s);
     return new Uri(m[1], decodeURIComponent(m[2]), m[3] ? decodeURIComponent(m[3]) : '');
