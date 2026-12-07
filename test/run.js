@@ -1,6 +1,6 @@
 'use strict';
-// Usage : node test/run.js <dossier-de-test>
-// Le dossier contient v1.pdf, v2.pdf, secret.pdf et repo/ (dépôt git, voir README de test).
+// Usage : node test/run.js [dossier-de-test]
+// Sans argument, les fixtures (PDF + dépôt git) sont créées dans un dossier temporaire.
 
 const Module = require('module');
 const path = require('path');
@@ -14,7 +14,7 @@ Module._load = function (req, ...rest) {
 };
 
 const { vscode, log, commands, answers } = mock;
-const dir = path.resolve(process.argv[2]);
+const dir = process.argv[2] ? path.resolve(process.argv[2]) : require('./fixtures').prepareFixtures();
 const ext = require('../src/extension');
 
 const lastDiff = () => [...log].reverse().find((e) => e.cmd === 'vscode.diff');

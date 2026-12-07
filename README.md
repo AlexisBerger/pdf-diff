@@ -1,5 +1,7 @@
 # PDF Git Diff
 
+[![CI](https://github.com/AlexisBerger/pdf-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexisBerger/pdf-diff/actions/workflows/ci.yml)
+
 Compare des fichiers PDF **ligne à ligne, façon `git diff`**, directement dans VS Code.
 
 L'extension extrait le texte de chaque PDF (avec [pdf.js](https://mozilla.github.io/pdf.js/)) et l'ouvre dans l'éditeur de différences natif de VS Code : côte à côte ou inline, avec surlignage mot à mot, navigation entre les modifications (`F7` / `Maj+F7`), etc. Un clic suffit ensuite pour obtenir un vrai patch unifié `+/-`.
@@ -39,7 +41,20 @@ npm install
 npx @vscode/vsce package     # produit pdf-git-diff-1.0.0.vsix
 ```
 
-Pour déboguer : ouvrez le dossier dans VS Code et lancez `F5` (*Run Extension*).
+Pour déboguer : ouvrez le dossier dans VS Code et lancez `F5` (*Run Extension*). Tests : `npm test`.
+
+## Intégration continue
+
+Le workflow `.github/workflows/ci.yml` :
+
+- à chaque push sur `main` et à chaque pull request : vérification de syntaxe, tests, puis construction du `.vsix` (téléchargeable dans l'onglet *Actions*, section *Artifacts*) ;
+- à chaque tag `vX.Y.Z` : crée en plus une Release GitHub avec le `.vsix` en pièce jointe. Le tag doit correspondre à la version de `package.json`.
+
+```bash
+# publier une nouvelle version
+npm version patch      # met à jour package.json et crée le tag
+git push --follow-tags
+```
 
 ## Réglages
 
