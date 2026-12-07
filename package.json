@@ -2,7 +2,7 @@
   "name": "pdf-git-diff",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "local",
   "license": "MIT",
   "repository": {
@@ -211,7 +211,7 @@
   },
   "scripts": {
     "lint": "node --check src/extension.js && node --check src/pdfText.js && node --check src/diff.js && node --check src/git.js",
-    "test": "node test/diff.test.js && node test/run.js",
+    "test": "node test/pdfText.test.js && node test/diff.test.js && node test/run.js",
     "package": "npx --yes @vscode/vsce package"
   },
   "dependencies": {

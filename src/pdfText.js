@@ -85,6 +85,16 @@ function loadPdfjs() {
 }
 
 /**
+ * Dossier de ressources au format attendu par pdf.js sous Node : un chemin
+ * qui se termine par « / » (pdf.js le vérifie), auquel il ajoute le nom du
+ * fichier avant de le lire avec fs. Sous Windows on remplace donc les « \ »
+ * par des « / » (C:/Users/...), que fs accepte aussi.
+ */
+function toFactoryUrl(dir, sep = path.sep) {
+  return dir.split(sep).join('/').replace(/\/*$/, '/');
+}
+
+/**
  * @typedef {Object} ExtractOptions
  * @property {boolean} [pageMarkers=true]       Insère une ligne « ── Page N / M ── » entre les pages.
  * @property {boolean} [collapseWhitespace=true] Réduit les suites d'espaces à un seul espace.
@@ -162,9 +172,9 @@ async function extractText(data, options = {}) {
   const task = lib.getDocument({
     data: bytes,
     password,
-    cMapUrl: path.join(pkgDir, 'cmaps') + path.sep,
+    cMapUrl: toFactoryUrl(path.join(pkgDir, 'cmaps')),
     cMapPacked: true,
-    standardFontDataUrl: path.join(pkgDir, 'standard_fonts') + path.sep,
+    standardFontDataUrl: toFactoryUrl(path.join(pkgDir, 'standard_fonts')),
     isEvalSupported: false,
     disableFontFace: true,
     useSystemFonts: false,
@@ -204,4 +214,4 @@ function isPasswordError(err) {
   return !!err && err.name === 'PasswordException';
 }
 
-module.exports = { extractText, itemsToLines, isPasswordError };
+module.exports = { extractText, itemsToLines, isPasswordError, toFactoryUrl };

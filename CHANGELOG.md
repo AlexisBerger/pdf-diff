@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Fix on Windows: text extraction failed with `Invalid factory url: "…\cmaps\" must include trailing slash`.
+- CI now also runs the tests on Windows and macOS.
+- Version tags with or without a leading `v` trigger a release; an existing release gets the `.vsix` attached.
+
 ## 1.0.0
 
 - Compare two PDFs (Explorer, Command Palette, select-for-compare).
