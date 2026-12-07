@@ -50,7 +50,7 @@ To debug, open the folder in VS Code and press `F5` (*Run Extension*). Run the t
 The `.github/workflows/ci.yml` workflow:
 
 - on every push to `main` and every pull request: syntax check, tests, then builds the `.vsix` (downloadable from the run's *Artifacts* section in the *Actions* tab);
-- on every `vX.Y.Z` tag: also creates a GitHub Release with the `.vsix` attached. The tag must match the version in `package.json`.
+- on every version tag (`v1.2.3` or `1.2.3`): also attaches the `.vsix` to the GitHub Release, creating the release if it doesn't exist yet. The tag must match the version in `package.json`.
 
 ```bash
 # release a new version
